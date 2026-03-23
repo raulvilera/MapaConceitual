@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa Conceitual – Ciências 1º Bimestre</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060d1f;
+  --surface:#0d1730;
+  --card:#131f38;
+  --card2:#1a2a45;
+  --border:rgba(255,255,255,0.07);
+  --text:#dde5f5;
+  --muted:#7a8aaa;
+  --accent:#5b9ef8;
+  --pulse:rgba(91,158,248,0.18);
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 0,transparent 0),
+    radial-gradient(1px 1px at 34% 7%,#fff 0,transparent 0),
+    radial-gradient(1.5px 1.5px at 56% 22%,#fff 0,transparent 0),
+    radial-gradient(1px 1px at 78% 11%,#fff 0,transparent 0),
+    radial-gradient(1px 1px at 90% 33%,#fff 0,transparent 0),
+    radial-gradient(1px 1px at 5% 50%,#fff 0,transparent 0),
+    radial-gradient(1px 1px at 45% 65%,#fff 0,transparent 0),
+    radial-gradient(1px 1px at 66% 82%,#fff 0,transparent 0),
+    radial-gradient(1.5px 1.5px at 22% 88%,#fff 0,transparent 0),
+    radial-gradient(1px 1px at 83% 72%,#fff 0,transparent 0);
+  opacity:.35;pointer-events:none;z-index:0
+}
+
+header{position:relative;z-index:1;text-align:center;padding:2.8rem 1rem 1rem}
+.pill{display:inline-block;background:rgba(91,158,248,.14);border:1px solid rgba(91,158,248,.3);color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:4px 14px;border-radius:20px;margin-bottom:14px}
+header h1{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:900;line-height:1.15}
+header h1 span{background:linear-gradient(120deg,#e0eaff 20%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:var(--muted);margin-top:8px;font-size:.9rem}
+
+.central-wrap{display:flex;justify-content:center;padding:1.6rem 1rem .4rem;position:relative;z-index:1}
+.central-node{
+  background:linear-gradient(135deg,#112044,#1a2f5a);
+  border:2px solid var(--accent);border-radius:60px;padding:14px 36px;
+  font-size:1.1rem;font-weight:900;color:#fff;
+  box-shadow:0 0 0 6px var(--pulse);position:relative;cursor:default
+}
+.central-node::after{content:'';position:absolute;inset:-6px;border-radius:66px;border:1px dashed rgba(91,158,248,.25);pointer-events:none}
+
+.branches{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  gap:1.2rem;padding:1.4rem clamp(.75rem,3vw,2.4rem) 3rem;
+  max-width:1260px;margin:0 auto;position:relative;z-index:1
+}
+
+.branch{border-radius:18px;border:1px solid var(--border);background:var(--card);transition:transform .22s,box-shadow .22s,border-color .22s;overflow:hidden;cursor:pointer;user-select:none}
+.branch:hover{transform:translateY(-4px);box-shadow:0 14px 36px rgba(0,0,0,.4)}
+.branch.open{border-color:var(--c,#5b9ef8);box-shadow:0 0 0 2px color-mix(in srgb,var(--c,#5b9ef8) 20%,transparent)}
+
+.b-header{display:flex;align-items:center;gap:12px;padding:.85rem 1rem;border-bottom:1px solid var(--border)}
+.b-num{min-width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0;background:color-mix(in srgb,var(--c,#5b9ef8) 18%,transparent);color:var(--c,#5b9ef8);border:1.5px solid color-mix(in srgb,var(--c,#5b9ef8) 40%,transparent)}
+.b-title{font-size:.88rem;font-weight:800;line-height:1.25;color:var(--text)}
+.b-chevron{margin-left:auto;font-size:13px;color:var(--muted);transition:transform .3s;flex-shrink:0}
+.branch.open .b-chevron{transform:rotate(180deg)}
+
+.b-thumb{position:relative;overflow:hidden}
+.b-thumb img{width:100%;height:155px;object-fit:cover;display:block;transition:transform .35s}
+.branch:hover .b-thumb img{transform:scale(1.04)}
+.b-thumb-fallback{width:100%;height:155px;display:none;align-items:center;justify-content:center;font-size:3rem;background:color-mix(in srgb,var(--c,#5b9ef8) 10%,transparent)}
+.b-label{position:absolute;bottom:0;left:0;right:0;padding:20px 12px 8px;background:linear-gradient(0deg,rgba(6,13,31,.92) 40%,transparent);font-size:.78rem;font-weight:700;color:#e8eeff;pointer-events:none}
+
+.b-intro{padding:.7rem 1rem .6rem;font-size:.8rem;color:var(--muted);line-height:1.55;border-bottom:1px solid var(--border)}
+.b-tags{display:flex;flex-wrap:wrap;gap:5px;padding:.6rem 1rem;border-bottom:1px solid var(--border)}
+.tag{font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:6px;background:color-mix(in srgb,var(--c,#5b9ef8) 18%,transparent);color:var(--c,#5b9ef8)}
+
+.b-subtopics{overflow:hidden;max-height:0;transition:max-height .4s cubic-bezier(.4,0,.2,1)}
+.branch.open .b-subtopics{max-height:9999px}
+
+.subtopic-item{display:flex;align-items:flex-start;gap:10px;padding:.65rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .18s}
+.subtopic-item:last-of-type{border-bottom:none}
+.subtopic-item:hover{background:rgba(255,255,255,.03)}
+.subtopic-item.st-open{background:color-mix(in srgb,var(--c,#5b9ef8) 8%,transparent)}
+
+.st-icon{width:36px;height:36px;border-radius:10px;flex-shrink:0;overflow:hidden;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;background:var(--card2);font-size:1.1rem}
+.st-icon img{width:100%;height:100%;object-fit:cover}
+.st-text{flex:1}
+.st-name{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.st-hint{font-size:.73rem;color:var(--muted)}
+.st-arrow{font-size:11px;color:var(--muted);transition:transform .25s;flex-shrink:0;margin-top:2px}
+.subtopic-item.st-open .st-arrow{transform:rotate(90deg);color:var(--c,#5b9ef8)}
+
+/* ─── EXPANDED PANEL ─── */
+.st-expand{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1);background:color-mix(in srgb,var(--c,#5b9ef8) 5%,transparent);border-bottom:1px solid var(--border)}
+.st-expand.open{max-height:9999px}
+.st-expand-inner{padding:.75rem 1rem .9rem 1rem}
+
+.st-desc{font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:.85rem;padding:.6rem .8rem;background:rgba(255,255,255,.03);border-radius:8px;border-left:3px solid color-mix(in srgb,var(--c,#5b9ef8) 60%,transparent)}
+
+/* ─── ITEM LIST WITH IMAGES ─── */
+.item-list{display:flex;flex-direction:column;gap:.6rem}
+.item-card{
+  display:flex;align-items:stretch;gap:0;
+  border-radius:10px;overflow:hidden;
+  border:1px solid var(--border);
+  background:var(--card2);
+  transition:border-color .18s
+}
+.item-card:hover{border-color:color-mix(in srgb,var(--c,#5b9ef8) 40%,transparent)}
+.item-img-wrap{width:72px;flex-shrink:0;overflow:hidden;position:relative}
+.item-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.item-img-fallback{width:100%;height:100%;min-height:60px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:color-mix(in srgb,var(--c,#5b9ef8) 12%,transparent)}
+.item-body{flex:1;padding:.45rem .65rem;display:flex;flex-direction:column;justify-content:center}
+.item-label{font-size:.76rem;font-weight:800;color:var(--text);line-height:1.3;margin-bottom:3px}
+.item-desc{font-size:.71rem;color:var(--muted);line-height:1.45}
+
+.hint{text-align:center;padding:.5rem 1rem 2rem;font-size:.76rem;color:var(--muted);position:relative;z-index:1}
+.hint span{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:20px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="pill">Ciências · Ensino Fundamental · Anos Finais</div>
+  <h1><span>Terra, Universo e Movimentos</span></h1>
+  <p>1º Bimestre · Aulas 1 a 9 · Clique nos ramos e subtópicos para explorar</p>
+</header>
+
+<div class="central-wrap">
+  <div class="central-node">🔭 Ciências — 1º Bimestre</div>
+</div>
+
+<div class="branches" id="branches"></div>
+<div class="hint"><span>👆 Clique no ramo para abrir · Clique no subtópico para ver imagens e explicações</span></div>
+
+<script>
+const DATA = [
+  {
+    num:1, titulo:"Big Bang e surgimento do Sistema Solar",
+    cor:"#f97316",
+    img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Big_Bang_Singularity_and_Hartle-Hawking_State.jpg/640px-Big_Bang_Singularity_and_Hartle-Hawking_State.jpg",
+    intro:"Hipóteses e teorias científicas sobre a origem do Universo e a formação do Sistema Solar.",
+    tags:["Big Bang","Método científico","Nebulosa solar","Universo"],
+    subtopics:[
+      { icon:"💡", nome:"Hipótese × Teoria", dica:"Como a ciência constrói conhecimento",
+        desc:"Uma hipótese é uma ideia inicial que pode ser testada. Quando confirmada repetidamente por experimentos, ela pode se tornar uma teoria científica.",
+        itens:[
+          { label:"O que é uma hipótese", desc:"Ideia inicial que explica algo e pode ser testada por experimentos ou observações.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/MethodenEmpirik_2.png/640px-MethodenEmpirik_2.png", fallback:"🔬" },
+          { label:"O que é uma teoria científica", desc:"Hipótese confirmada muitas vezes por diferentes evidências e experimentos.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Soybean_cyst_nematode_and_egg_SEM.jpg/640px-Soybean_cyst_nematode_and_egg_SEM.jpg", fallback:"📚" },
+          { label:"Ciência em construção", desc:"Novas descobertas podem refinar ou substituir teorias — isso é o progresso científico.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Mechanism_of_oxidative_phosphorylation.svg/640px-Mechanism_of_oxidative_phosphorylation.svg.png", fallback:"🔄" },
+        ]
+      },
+      { icon:"💥", nome:"A teoria do Big Bang", dica:"Origem do Universo há 13,8 bi de anos",
+        desc:"O Universo começou como um ponto extremamente quente e denso que se expandiu — e ainda se expande — até hoje.",
+        itens:[
+          { label:"Universo surgiu há 13,8 bilhões de anos", desc:"Um ponto ínfimo, quente e denso se expandiu dando origem a todo o espaço, tempo e matéria.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Big_Bang_Singularity_and_Hartle-Hawking_State.jpg/640px-Big_Bang_Singularity_and_Hartle-Hawking_State.jpg", fallback:"💥" },
+          { label:"Expansão do Universo", desc:"As galáxias se afastam umas das outras — evidência de que o Universo ainda está se expandindo.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Hubble_ultra_deep_field.jpg/640px-Hubble_ultra_deep_field.jpg", fallback:"🌌" },
+          { label:"Radiação cósmica de fundo", desc:"Eco de micro-ondas deixado pelo Big Bang — detectado em 1965 e considerado forte evidência da teoria.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Ilc_9yr_moll4096.png/640px-Ilc_9yr_moll4096.png", fallback:"📡" },
+        ]
+      },
+      { icon:"🌌", nome:"Formação do Sistema Solar", dica:"Nebulosa solar → planetas",
+        desc:"O Sistema Solar surgiu de uma nuvem de gás e poeira chamada nebulosa solar, que começou a girar e se contrair pela gravidade.",
+        itens:[
+          { label:"Nebulosa solar", desc:"Nuvem gigante de hidrogênio, hélio e poeira que deu origem ao Sol e aos planetas.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Hubble_Pillars_of_Creation_2014_HST_WFC3-UVIS_full-res_denoised.jpg/640px-Hubble_Pillars_of_Creation_2014_HST_WFC3-UVIS_full-res_denoised.jpg", fallback:"☁️" },
+          { label:"Formação do Sol no centro", desc:"A gravidade comprimiu o centro da nuvem até iniciar a fusão nuclear — nasceu o Sol.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg/640px-The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg", fallback:"☀️" },
+          { label:"Sistema Solar tem ~4,6 bilhões de anos", desc:"Os planetas se formaram do disco de gás e poeira ao redor do Sol jovem ao longo de milhões de anos.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Planets2013.svg/640px-Planets2013.svg.png", fallback:"🪐" },
+        ]
+      },
+    ]
+  },
+  {
+    num:2, titulo:"O Sistema Solar",
+    cor:"#8b5cf6",
+    img:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Planets2013.svg/640px-Planets2013.svg.png",
+    intro:"Estrutura do Sistema Solar, características dos planetas, asteroides e cometas.",
+    tags:["Planetas","Sol","Asteroides","Órbitas"],
+    subtopics:[
+      { icon:"☀️", nome:"O Sol", dica:"Estrela central e fonte de energia",
+        desc:"O Sol é uma estrela de tamanho médio que fornece calor, luz e a força gravitacional que mantém o Sistema Solar unido.",
+        itens:[
+          { label:"Estrela formada por hidrogênio e hélio", desc:"O Sol é composto por ~74% de hidrogênio e ~24% de hélio — os dois elementos mais simples do Universo.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg/640px-The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg", fallback:"☀️" },
+          { label:"Energia vem da fusão nuclear", desc:"No núcleo do Sol, átomos de hidrogênio se fundem formando hélio e liberando imensa quantidade de energia.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Fusion_in_the_Sun.svg/640px-Fusion_in_the_Sun.svg.png", fallback:"⚛️" },
+          { label:"Representa 99,8% da massa do Sistema Solar", desc:"O Sol é tão massivo que sua gravidade domina todo o Sistema Solar, mantendo planetas em órbita.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Solar_System_size_to_scale.svg/640px-Solar_System_size_to_scale.svg.png", fallback:"🌞" },
+          { label:"Responsável pelas estações e clima na Terra", desc:"A energia solar aquece a superfície terrestre e impulsiona os ventos, chuvas e o clima do planeta.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Sol_en_la_tierra.jpg/640px-Sol_en_la_tierra.jpg", fallback:"🌤️" },
+        ]
+      },
+      { icon:"🪨", nome:"Planetas rochosos e gasosos", dica:"Dois grupos principais de planetas",
+        desc:"Os oito planetas do Sistema Solar dividem-se em rochosos (internos) e gasosos gigantes (externos).",
+        itens:[
+          { label:"Planetas rochosos: Mercúrio, Vênus, Terra e Marte", desc:"Menores e densos, com superfície sólida. Ficam mais próximos do Sol.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Terrestrial_planets_size_comparison_mercury_venus_earth_moon_mars_2.jpg/640px-Terrestrial_planets_size_comparison_mercury_venus_earth_moon_mars_2.jpg", fallback:"🪨" },
+          { label:"Planetas gasosos gigantes", desc:"Júpiter, Saturno, Urano e Netuno são gigantes compostos por gás e gelo, sem superfície sólida definida.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Solar_sys8.jpg/640px-Solar_sys8.jpg", fallback:"🌀" },
+          { label:"Terra está na Zona Habitável", desc:"A Zona Habitável é a faixa ao redor do Sol onde a temperatura permite existência de água líquida.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg", fallback:"🌍" },
+        ]
+      },
+      { icon:"☄️", nome:"Asteroides e cometas", dica:"Outros corpos do Sistema Solar",
+        desc:"Além dos planetas, o Sistema Solar contém asteroides, cometas, luas e planetas anões.",
+        itens:[
+          { label:"Cinturão de asteroides entre Marte e Júpiter", desc:"Região com milhões de rochas de vários tamanhos que não formaram um planeta por influência gravitacional de Júpiter.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/TheKuiperBelt_Orbits_AsteroidBelt.svg/640px-TheKuiperBelt_Orbits_AsteroidBelt.svg.png", fallback:"🪨" },
+          { label:"Cometas: núcleo de gelo e cauda luminosa", desc:"Cometas são bolas de gelo, poeira e rocha. Ao se aproximar do Sol, liberam gás formando a cauda brilhante visível da Terra.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Comet-Hale-Bopp-29-03-1997_hires_adj.jpg/640px-Comet-Hale-Bopp-29-03-1997_hires_adj.jpg", fallback:"☄️" },
+          { label:"Plutão é um planeta anão", desc:"Plutão foi reclassificado em 2006 como planeta anão por não dominar gravitacionalmente sua órbita.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Pluto_in_True_Color_-_High-Res.jpg/640px-Pluto_in_True_Color_-_High-Res.jpg", fallback:"🔵" },
+        ]
+      },
+    ]
+  },
+  {
+    num:3, titulo:"A Terra primitiva: formação do planeta Terra",
+    cor:"#10b981",
+    img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg",
+    intro:"Como a Terra se formou, suas camadas internas e a origem dos oceanos e atmosfera primitiva.",
+    tags:["Terra primitiva","Crosta","Manto","Núcleo","Atmosfera"],
+    subtopics:[
+      { icon:"🌋", nome:"Camadas internas da Terra", dica:"Crosta, manto e núcleo",
+        desc:"A Terra se diferenciou em camadas conforme os materiais mais pesados afundaram e os mais leves subiram.",
+        itens:[
+          { label:"Núcleo: ferro e níquel", desc:"Núcleo interno sólido e externo líquido, composto por ferro e níquel. Gera o campo magnético da Terra.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Earth_poster.svg/640px-Earth_poster.svg.png", fallback:"🔴" },
+          { label:"Manto: rocha em movimento lento", desc:"Camada espessa de rocha semifluida entre o núcleo e a crosta. Suas correntes movem as placas tectônicas.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Tectonic_plates.png/640px-Tectonic_plates.png", fallback:"🟠" },
+          { label:"Crosta: camada sólida onde vivemos", desc:"Camada externa fina, dividida em oceânica (basalto) e continental (granito), onde se formam montanhas e oceanos.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Oceanic_spreading.svg/640px-Oceanic_spreading.svg.png", fallback:"🌍" },
+        ]
+      },
+      { icon:"🌊", nome:"Origem dos oceanos", dica:"Vapor d'água que condensou em chuvas",
+        desc:"Os oceanos surgiram do resfriamento do planeta: o vapor d'água da atmosfera primitiva condensou e formou as primeiras chuvas torrenciais.",
+        itens:[
+          { label:"Atmosfera primitiva sem oxigênio livre", desc:"A atmosfera inicial tinha CO₂, N₂, vapor d'água e metano — muito diferente da atual, sem O₂ para respirar.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Atmosphere_gas_proportions.svg/640px-Atmosphere_gas_proportions.svg.png", fallback:"🌫️" },
+          { label:"Resfriamento → vapor condensa → chuvas", desc:"Com o resfriamento da superfície, o vapor d'água condensou formando nuvens e chuvas por milhões de anos.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Cumulus_clouds_in_fair_weather.jpeg/640px-Cumulus_clouds_in_fair_weather.jpeg", fallback:"🌧️" },
+          { label:"Cometas contribuíram com água", desc:"Parte da água dos oceanos terrestres pode ter vindo de cometas e asteroides ricos em gelo que bombardearam a Terra jovem.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Comet-Hale-Bopp-29-03-1997_hires_adj.jpg/640px-Comet-Hale-Bopp-29-03-1997_hires_adj.jpg", fallback:"☄️" },
+        ]
+      },
+      { icon:"🏔️", nome:"Vulcanismo primitivo", dica:"Terra jovem geologicamente muito ativa",
+        desc:"A Terra primitiva era muito mais ativa vulcanicamente, com erupções constantes que liberavam gases e moldavam a superfície.",
+        itens:[
+          { label:"Vulcanismo intenso no início", desc:"Erupções frequentes liberavam magma, gases e cinzas, formando as primeiras rochas e a proto-atmosfera.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/2006_01_14_1_Volcano.jpg/640px-2006_01_14_1_Volcano.jpg", fallback:"🌋" },
+          { label:"Impactos de meteoritos frequentes", desc:"A Terra jovem era bombardeada constantemente, contribuindo para o calor interno e para a entrega de materiais.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Chicxulub-Asteroid-Impact.jpg/640px-Chicxulub-Asteroid-Impact.jpg", fallback:"☄️" },
+          { label:"Primeiras rochas: ~4 bilhões de anos", desc:"As rochas mais antigas conhecidas na Terra têm cerca de 4 bilhões de anos, testemunhas do início sólido do planeta.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Acasta_gneiss.jpg/640px-Acasta_gneiss.jpg", fallback:"🪨" },
+        ]
+      },
+    ]
+  },
+  {
+    num:4, titulo:"Tempo histórico × geológico × cronológico",
+    cor:"#f59e0b",
+    img:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Grand_Canyon_National_Park_-_Bright_Angel_Trailhead_%2815044461474%29.jpg/640px-Grand_Canyon_National_Park_-_Bright_Angel_Trailhead_%2815044461474%29.jpg",
+    intro:"As três escalas de tempo usadas pela ciência e como os cientistas datam eventos na história da Terra.",
+    tags:["Escalas de tempo","Datação","Fósseis","Geologia"],
+    subtopics:[
+      { icon:"📜", nome:"Tempo histórico", dica:"Registros feitos pela humanidade",
+        desc:"O tempo histórico cobre os eventos registrados pela humanidade: escritas, monumentos e artefatos. Abrange apenas alguns milênios.",
+        itens:[
+          { label:"Registros escritos e artefatos humanos", desc:"Papiros, pinturas rupestres, monumentos e manuscritos são fontes do tempo histórico humano.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Papyrus_Ani_curs_hiero.jpg/640px-Papyrus_Ani_curs_hiero.jpg", fallback:"📜" },
+          { label:"Cobre apenas ~5.000 anos", desc:"Comparado ao tempo geológico, a história humana registrada é um instante — uma fração minúscula dos 4,6 bi de anos da Terra.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/640px-All_Gizah_Pyramids.jpg", fallback:"🏛️" },
+        ]
+      },
+      { icon:"⌚", nome:"Tempo cronológico", dica:"Datas absolutas pela física",
+        desc:"Usa métodos científicos como a datação radiométrica para determinar a idade absoluta de rochas e fósseis em anos.",
+        itens:[
+          { label:"Datação por Carbono-14", desc:"O Carbono-14 decai de forma previsível e permite datar materiais orgânicos de até ~50.000 anos com precisão.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Radioactive.svg/640px-Radioactive.svg.png", fallback:"☢️" },
+          { label:"Datação por Urânio-Chumbo", desc:"O decaimento de Urânio em Chumbo permite datar rochas com bilhões de anos de idade.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Radioactive_decay_chains_diagram.svg/640px-Radioactive_decay_chains_diagram.svg.png", fallback:"⚛️" },
+        ]
+      },
+      { icon:"🪨", nome:"Tempo geológico", dica:"Escala de bilhões de anos",
+        desc:"Organiza a história da Terra em éons, eras, períodos e épocas com base nas camadas de rocha e nos fósseis.",
+        itens:[
+          { label:"Estratigrafia: leitura das camadas de rocha", desc:"Camadas de rocha mais profundas são mais antigas. A sequência das camadas revela a história geológica.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Grand_Canyon_National_Park_-_Bright_Angel_Trailhead_%2815044461474%29.jpg/640px-Grand_Canyon_National_Park_-_Bright_Angel_Trailhead_%2815044461474%29.jpg", fallback:"🏔️" },
+          { label:"Fósseis como registros do tempo", desc:"Fósseis de organismos extintos encontrados em camadas específicas ajudam a datar e correlacionar eventos geológicos.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Fossil_Trilobite.jpg/640px-Fossil_Trilobite.jpg", fallback:"🦴" },
+          { label:"4,6 bilhões de anos de história", desc:"A escala do tempo geológico cobre desde a formação da Terra até hoje, dividida em éons, eras e períodos.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Geological_time_spiral.png/512px-Geological_time_spiral.png", fallback:"🌀" },
+        ]
+      },
+    ]
+  },
+  {
+    num:5, titulo:"Tempo geológico",
+    cor:"#3b82f6",
+    img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Geological_time_spiral.png/512px-Geological_time_spiral.png",
+    intro:"A divisão formal da história da Terra em éons, eras, períodos e épocas marcantes.",
+    tags:["Éons","Eras","Períodos","Extinções","Fósseis"],
+    subtopics:[
+      { icon:"🌑", nome:"Éons iniciais da Terra", dica:"Antes da vida complexa",
+        desc:"Os primeiros éons da Terra (Hadeano e Arqueano) foram marcados por vulcanismo, formação dos oceanos e surgimento da vida simples.",
+        itens:[
+          { label:"Éon Hadeano: 4,6 a 4,0 bi de anos", desc:"Terra recém-formada, extremamente quente, sem vida. Nome vem de Hades (inferno grego) pela hostilidade do ambiente.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg", fallback:"🔴" },
+          { label:"Éon Arqueano: primeiras células", desc:"Surgem as primeiras formas de vida: células procariontes (sem núcleo) em oceanos primitivos rasos.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Stromatolites_in_Shark_Bay.jpg/640px-Stromatolites_in_Shark_Bay.jpg", fallback:"🦠" },
+        ]
+      },
+      { icon:"🦕", nome:"Era Mesozoica", dica:"O tempo dos dinossauros",
+        desc:"De 252 a 66 milhões de anos atrás, a Era Mesozoica foi dominada pelos dinossauros e terminou com uma extinção em massa.",
+        itens:[
+          { label:"Dinossauros dominavam a Terra", desc:"Répteis gigantes diversificados em carnívoros e herbívoros, terrestres, aquáticos e voadores (pterossauros).", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Largestdinosaursbysuborder_scale.svg/640px-Largestdinosaursbysuborder_scale.svg.png", fallback:"🦕" },
+          { label:"Surgimento das primeiras flores", desc:"No Cretáceo, as angiospermas (plantas com flores) surgiram e rapidamente dominaram a vegetação terrestre.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Sunflower_from_Silesia2.jpg/640px-Sunflower_from_Silesia2.jpg", fallback:"🌸" },
+          { label:"Extinção em massa há 66 milhões de anos", desc:"Um asteroide de ~10 km atingiu a Terra causando uma extinção que eliminou ~75% das espécies, incluindo os dinossauros não-aviários.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Chicxulub-Asteroid-Impact.jpg/640px-Chicxulub-Asteroid-Impact.jpg", fallback:"☄️" },
+        ]
+      },
+      { icon:"🦣", nome:"Era Cenozoica", dica:"A era dos mamíferos até hoje",
+        desc:"De 66 milhões de anos até hoje: mamíferos diversificam, surgem primatas, hominídeos e, por último, o ser humano.",
+        itens:[
+          { label:"Mamíferos diversificam após extinção", desc:"Com a extinção dos dinossauros, os mamíferos ocuparam os nichos ecológicos e evoluíram em grande diversidade.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Mammuthus_primigenius_Maltby.jpg/640px-Mammuthus_primigenius_Maltby.jpg", fallback:"🦣" },
+          { label:"Surgimento dos primeiros humanos", desc:"O gênero Homo surgiu há cerca de 2-3 milhões de anos na África, evoluindo até o Homo sapiens há ~300 mil anos.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Skull_of_Homo_sapiens_adult_male.jpg/640px-Skull_of_Homo_sapiens_adult_male.jpg", fallback:"👤" },
+        ]
+      },
+    ]
+  },
+  {
+    num:6, titulo:"Gravidade",
+    cor:"#ef4444",
+    img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Portrait_of_Sir_Isaac_Newton%2C_1689.jpg/448px-Portrait_of_Sir_Isaac_Newton%2C_1689.jpg",
+    intro:"A força gravitacional, lei de Newton, peso × massa e influência nas órbitas do Sistema Solar.",
+    tags:["Gravidade","Newton","Peso","Massa","Órbita"],
+    subtopics:[
+      { icon:"🍎", nome:"Lei da gravitação universal", dica:"Newton e a força entre massas",
+        desc:"Newton descobriu que toda massa atrai qualquer outra massa — quanto maiores as massas e menor a distância, maior a força.",
+        itens:[
+          { label:"Isaac Newton e a lei da gravidade", desc:"Newton formulou a lei em 1687: F = G × m₁ × m₂ / d². Toda massa atrai toda outra massa no Universo.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Portrait_of_Sir_Isaac_Newton%2C_1689.jpg/448px-Portrait_of_Sir_Isaac_Newton%2C_1689.jpg", fallback:"👨‍🔬" },
+          { label:"Quanto maior a massa, maior a atração", desc:"Um planeta grande como Júpiter exerce uma gravidade muito maior do que a Terra por ter massa muito superior.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Jupiter_and_its_shrunken_Great_Red_Spot.jpg/640px-Jupiter_and_its_shrunken_Great_Red_Spot.jpg", fallback:"🪐" },
+          { label:"Quanto maior a distância, menor a força", desc:"A força gravitacional diminui com o quadrado da distância: dobrar a distância reduz a força a 1/4.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Solar_System_size_to_scale.svg/640px-Solar_System_size_to_scale.svg.png", fallback:"📏" },
+        ]
+      },
+      { icon:"⚖️", nome:"Massa versus peso", dica:"Conceitos diferentes e frequentemente confundidos",
+        desc:"Massa é a quantidade de matéria (não muda). Peso é a força que a gravidade exerce sobre essa massa (varia conforme o local).",
+        itens:[
+          { label:"Massa: constante em qualquer lugar", desc:"A massa de um objeto é sempre a mesma, seja na Terra, na Lua ou no espaço. Medida em quilogramas (kg).", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Weeghaak.jpg/640px-Weeghaak.jpg", fallback:"⚖️" },
+          { label:"Peso na Lua = 1/6 do peso na Terra", desc:"A Lua tem gravidade ~6 vezes menor que a Terra. Um astronauta de 70 kg teria peso equivalente a ~12 kg na Lua.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/AS17-134-20380.jpg/640px-AS17-134-20380.jpg", fallback:"🌙" },
+          { label:"No espaço: impesantez (peso zero)", desc:"Em órbita, a gravidade ainda age, mas a queda livre contínua cria a sensação de ausência de peso.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/ISS_Expedition_35_crew_portrait.jpg/640px-ISS_Expedition_35_crew_portrait.jpg", fallback:"👨‍🚀" },
+        ]
+      },
+      { icon:"🛰️", nome:"Gravidade e órbitas", dica:"Como planetas ficam em órbita",
+        desc:"A gravidade curva a trajetória dos planetas. Sem ela, seguiriam em linha reta para o espaço. Com ela, ficam em órbita.",
+        itens:[
+          { label:"Órbita = equilíbrio entre gravidade e velocidade", desc:"A velocidade orbital impede o planeta de cair em direção ao Sol; a gravidade impede que ele fuja para o espaço.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Orbital_motion.gif/320px-Orbital_motion.gif", fallback:"🌀" },
+          { label:"Lua orbita a Terra pelo mesmo princípio", desc:"A Lua cai continuamente em direção à Terra, mas sua velocidade lateral faz ela 'errar' continuamente — isso é a órbita.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/640px-FullMoon2010.jpg", fallback:"🌕" },
+          { label:"Satélites artificiais funcionam igual", desc:"Satélites são lançados na velocidade certa para entrar em órbita e não cair de volta à Terra nem escapar para o espaço.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/ISS_Mar_2011.jpg/640px-ISS_Mar_2011.jpg", fallback:"🛰️" },
+        ]
+      },
+    ]
+  },
+  {
+    num:7, titulo:"Evidências da esfericidade da Terra",
+    cor:"#06b6d4",
+    img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Earth_Western_Hemisphere_transparent_background.png/512px-Earth_Western_Hemisphere_transparent_background.png",
+    intro:"Provas históricas e científicas que comprovam o formato esferoidal do nosso planeta.",
+    tags:["Forma da Terra","Eratóstenes","Eclipses","Fotos espaciais"],
+    subtopics:[
+      { icon:"🏛️", nome:"Experiência de Eratóstenes", dica:"Calculou a circunferência da Terra há 2.200 anos",
+        desc:"Usando sombras, geometria e distância entre cidades, Eratóstenes calculou a circunferência da Terra com precisão surpreendente.",
+        itens:[
+          { label:"Sombras diferentes em cidades distintas", desc:"No solstício de verão, o Sol iluminava verticalmente Siena mas projetava sombra em Alexandria — apenas possível numa superfície curva.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Eratosthenes_measure_of_Earth_circumference.svg/640px-Eratosthenes_measure_of_Earth_circumference.svg.png", fallback:"🌞" },
+          { label:"Resultado: ~40.000 km (valor real: 40.075 km)", desc:"Com apenas um bastão e geometria, Eratóstenes chegou a um valor a menos de 1% do resultado aceito hoje.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Earth_Western_Hemisphere_transparent_background.png/512px-Earth_Western_Hemisphere_transparent_background.png", fallback:"📐" },
+        ]
+      },
+      { icon:"🌑", nome:"Sombra circular nos eclipses", dica:"A sombra da Terra na Lua é sempre circular",
+        desc:"Durante eclipses lunares, a sombra da Terra projetada na Lua é sempre circular — prova de que a Terra é esférica.",
+        itens:[
+          { label:"Eclipse lunar: Terra entre Sol e Lua", desc:"Quando a Terra se interpõe entre o Sol e a Lua, projeta uma sombra. Essa sombra tem borda circular.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Lunar_eclipse_april_15_2014_-_mar%C3%A7o_2014.jpg/640px-Lunar_eclipse_april_15_2014_-_mar%C3%A7o_2014.jpg", fallback:"🌑" },
+          { label:"Só uma esfera projeta sombra circular", desc:"Uma sombra circular independente do ângulo só é possível com um objeto esférico — evidência observada há milênios.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Lunar_eclipse_diagram-en.svg/640px-Lunar_eclipse_diagram-en.svg.png", fallback:"⭕" },
+        ]
+      },
+      { icon:"🚢", nome:"Navios e o horizonte curvo", dica:"O casco some antes do mastro",
+        desc:"Navios que se afastam 'afundam' gradualmente abaixo do horizonte pelo casco primeiro — visível só em superfície curva.",
+        itens:[
+          { label:"Casco desaparece antes do mastro", desc:"Se a Terra fosse plana, o navio simplesmente ficaria menor até sumir. A curvatura faz o casco desaparecer primeiro.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Ship_over_the_horizon.jpg/640px-Ship_over_the_horizon.jpg", fallback:"🚢" },
+          { label:"Fotos do espaço confirmam o formato", desc:"Desde 1946, fotos e vídeos de foguetes e satélites mostram claramente a curvatura e o formato esférico da Terra.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg", fallback:"🌍" },
+        ]
+      },
+    ]
+  },
+  {
+    num:8, titulo:"Movimento de rotação",
+    cor:"#a855f7",
+    img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Earth_rotation.gif/240px-Earth_rotation.gif",
+    intro:"A Terra girando em torno do próprio eixo: causas do dia, da noite e dos fusos horários.",
+    tags:["Rotação","Dia e noite","Fuso horário","Eixo terrestre"],
+    subtopics:[
+      { icon:"🌅", nome:"Dia e noite", dica:"A rotação provoca a alternância luz/escuro",
+        desc:"A Terra gira em torno de seu eixo a cada 24 horas. O lado voltado para o Sol tem dia; o lado oposto tem noite.",
+        itens:[
+          { label:"Rotação completa em ~24 horas", desc:"A Terra leva exatamente 23h 56min e 4s para completar um giro (dia sideral) — usamos 24h por convenção prática.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Earth_rotation.gif/240px-Earth_rotation.gif", fallback:"🔄" },
+          { label:"O Sol nasce a leste e se põe a oeste", desc:"Como a Terra gira de oeste para leste, o Sol parece se mover de leste para oeste no céu ao longo do dia.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/24701-nature-natural-beauty.jpg/640px-24701-nature-natural-beauty.jpg", fallback:"🌅" },
+          { label:"Dia e noite simultâneos no planeta", desc:"Enquanto é dia num lado da Terra, é noite no lado oposto — resultado direto da rotação em relação ao Sol.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Daynight_map_March_2006.jpg/640px-Daynight_map_March_2006.jpg", fallback:"🌍" },
+        ]
+      },
+      { icon:"🕐", nome:"Fusos horários", dica:"Por que são horas diferentes no mundo",
+        desc:"A Terra tem 360° e gira em 24h, então cada 15° de longitude corresponde a 1 hora de diferença.",
+        itens:[
+          { label:"24 fusos horários ao redor do globo", desc:"O mundo é dividido em 24 fusos, cada um com 15° de largura e 1 hora de diferença em relação ao anterior.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/World_Time_Zones_Map.png/640px-World_Time_Zones_Map.png", fallback:"🌐" },
+          { label:"Brasil tem 4 fusos horários", desc:"O Brasil é tão grande que abrange 4 fusos: do Acre (UTC-5) ao Fernando de Noronha (UTC-2).", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Flag_of_Brazil.svg/640px-Flag_of_Brazil.svg.png", fallback:"🇧🇷" },
+        ]
+      },
+      { icon:"🌍", nome:"Achatamento polar da Terra", dica:"A rotação deforma levemente o planeta",
+        desc:"A força centrífuga da rotação faz a Terra ser levemente achatada nos polos e mais larga no equador — é um geoide.",
+        itens:[
+          { label:"Raio equatorial maior que o polar", desc:"O raio equatorial é 6.378 km e o polar é 6.357 km — diferença de ~21 km causada pela força centrífuga da rotação.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Earth_Western_Hemisphere_transparent_background.png/512px-Earth_Western_Hemisphere_transparent_background.png", fallback:"🌍" },
+          { label:"Terra é um geoide, não esfera perfeita", desc:"Geoide é a forma real da Terra: levemente achatada nos polos, com irregularidades causadas por montanhas e oceanos.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Geoid_undulation_10k_scale.jpg/640px-Geoid_undulation_10k_scale.jpg", fallback:"🌐" },
+        ]
+      },
+    ]
+  },
+  {
+    num:9, titulo:"Movimento de translação",
+    cor:"#84cc16",
+    img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Earth_tilt_animation.gif/240px-Earth_tilt_animation.gif",
+    intro:"A Terra ao redor do Sol: a origem das estações do ano, solstícios e equinócios.",
+    tags:["Translação","Estações","Solstício","Equinócio","Inclinação axial"],
+    subtopics:[
+      { icon:"🔄", nome:"A órbita da Terra ao redor do Sol", dica:"Caminho elíptico em ~365 dias",
+        desc:"A Terra percorre uma órbita elíptica ao redor do Sol em aproximadamente 365 dias e 6 horas.",
+        itens:[
+          { label:"Órbita elíptica, quase circular", desc:"A órbita da Terra não é um círculo perfeito mas uma elipse suave — a diferença entre o ponto mais próximo e mais distante do Sol é pequena.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Orbital_motion.gif/320px-Orbital_motion.gif", fallback:"🌀" },
+          { label:"Periélio (mais perto) em janeiro", desc:"Periélio ocorre em janeiro (~147 mi de km) e afélio em julho (~152 mi de km). A distância não causa as estações — a inclinação causa.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Seasons1.svg/640px-Seasons1.svg.png", fallback:"☀️" },
+          { label:"Ano bissexto a cada 4 anos", desc:"Como a translação dura 365 dias e ~6 horas, acumulamos 1 dia extra a cada 4 anos — adicionado em fevereiro.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Gregorian_calendar_reform-1582.png/640px-Gregorian_calendar_reform-1582.png", fallback:"📅" },
+        ]
+      },
+      { icon:"🌻", nome:"Estações do ano", dica:"Causadas pela inclinação do eixo terrestre",
+        desc:"As estações são causadas pela inclinação de ~23,5° do eixo da Terra, não pela distância ao Sol.",
+        itens:[
+          { label:"Inclinação axial de ~23,5°", desc:"O eixo da Terra não é perpendicular à sua órbita — está inclinado 23,5°, o que direciona mais luz solar para cada hemisfério em momentos diferentes.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Earth_tilt_animation.gif/240px-Earth_tilt_animation.gif", fallback:"🌍" },
+          { label:"Verão: hemisfério inclinado para o Sol", desc:"Quando o hemisfério sul está inclinado para o Sol, recebe luz mais direta e por mais horas — é verão no Brasil.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/24701-nature-natural-beauty.jpg/640px-1a-24701-nature-natural-beauty.jpg", fallback:"🌞" },
+          { label:"Estações invertidas entre hemisférios", desc:"Quando é verão no Brasil (hemisfério sul), é inverno na Europa (hemisfério norte) — e vice-versa.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Seasons1.svg/640px-Seasons1.svg.png", fallback:"❄️" },
+        ]
+      },
+      { icon:"⚖️", nome:"Solstícios e equinócios", dica:"Os quatro marcos do calendário solar",
+        desc:"Solstícios marcam os dias mais longos e curtos do ano. Equinócios são quando dia e noite têm igual duração.",
+        itens:[
+          { label:"Solstício de verão (dezembro no Brasil)", desc:"Por volta de 21 de dezembro, o hemisfério sul tem o dia mais longo do ano — o Sol atinge o ponto mais alto no céu ao meio-dia.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Sol_en_la_tierra.jpg/640px-Sol_en_la_tierra.jpg", fallback:"🌞" },
+          { label:"Solstício de inverno (junho no Brasil)", desc:"Por volta de 21 de junho, o hemisfério sul tem o dia mais curto — o Sol percorre menor arco no céu.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Cumulus_clouds_in_fair_weather.jpeg/640px-Cumulus_clouds_in_fair_weather.jpeg", fallback:"❄️" },
+          { label:"Equinócio: 12h de dia e 12h de noite", desc:"Nos equinócios de março e setembro, o eixo da Terra fica perpendicular à direção do Sol, equilibrando dia e noite em todo o planeta.", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Lunar_eclipse_diagram-en.svg/640px-Lunar_eclipse_diagram-en.svg.png", fallback:"⚖️" },
+        ]
+      },
+    ]
+  }
+];
+
+const wrap = document.getElementById('branches');
+
+DATA.forEach(aula => {
+  const card = document.createElement('div');
+  card.className = 'branch';
+  card.style.setProperty('--c', aula.cor);
+
+  const stHTML = aula.subtopics.map((st, si) => {
+    const itemsHTML = st.itens.map((item, ii) => `
+      <div class="item-card">
+        <div class="item-img-wrap">
+          <img src="${item.img}" alt="${item.label}"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="item-img-fallback" style="display:none">${item.fallback}</div>
+        </div>
+        <div class="item-body">
+          <div class="item-label">${item.label}</div>
+          <div class="item-desc">${item.desc}</div>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="subtopic-item" onclick="toggleSt(this, ${aula.num}, ${si}, event)">
+        <div class="st-icon">
+          <img src="${aula.img}" alt=""
+            onerror="this.style.display='none';this.parentNode.innerHTML='${st.icon}'">
+        </div>
+        <div class="st-text">
+          <div class="st-name">${st.nome}</div>
+          <div class="st-hint">${st.dica}</div>
+        </div>
+        <div class="st-arrow">▶</div>
+      </div>
+      <div class="st-expand" id="st-${aula.num}-${si}">
+        <div class="st-expand-inner">
+          <div class="st-desc">${st.desc}</div>
+          <div class="item-list">${itemsHTML}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  card.innerHTML = `
+    <div class="b-header" onclick="toggleBranch(this.closest('.branch'))">
+      <div class="b-num">A${aula.num}</div>
+      <div class="b-title">${aula.titulo}</div>
+      <div class="b-chevron">▼</div>
+    </div>
+    <div class="b-thumb">
+      <img src="${aula.img}" alt="${aula.titulo}"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="b-thumb-fallback"></div>
+      <div class="b-label">${aula.titulo}</div>
+    </div>
+    <div class="b-intro">${aula.intro}</div>
+    <div class="b-tags">${aula.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+    <div class="b-subtopics">${stHTML}</div>
+  `;
+  wrap.appendChild(card);
+});
+
+function toggleBranch(card) {
+  card.classList.toggle('open');
+}
+
+function toggleSt(item, num, si, e) {
+  e.stopPropagation();
+  const card = item.closest('.branch');
+  if (!card.classList.contains('open')) card.classList.add('open');
+  const panel = document.getElementById(`st-${num}-${si}`);
+  const isOpen = item.classList.toggle('st-open');
+  panel.classList.toggle('open', isOpen);
+}
+</script>
+</body>
+</html>
